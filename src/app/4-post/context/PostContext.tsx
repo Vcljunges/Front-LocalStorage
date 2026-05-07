@@ -1,0 +1,50 @@
+import { createContext, ReactNode, useState } from "react";
+
+type Post = {
+  id: number;
+  title: string;
+  body: string;
+};
+
+type PostContextType = {
+  posts: Post[];
+  addPost: (title: string, body: string) => void;
+  removePost: (id: number) => void;
+  editPost: (id: number) => void;
+  saveEdit: (id: number, title: string, body: string) => void;
+  editId: number | null;
+};
+
+export const PostContext = createContext<PostContextType | null>(null);
+
+type Props = { children: ReactNode };
+
+export const PostProvider = ({ children }: Props) => {
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [editId, setEditId] = useState<number | null>(null);
+
+  const addPost = (title: string, body: string) => {
+    setPosts((prev) => [...prev, { id: Date.now(), title, body }]);
+  };
+
+  const removePost = (id: number) => {
+    setPosts((prev) => prev.filter((post) => post.id !== id));
+  };
+
+  const editPost = (id:number) => {
+    setEditId(id);
+  };
+
+  const saveEdit = (id: number, title: string, body: string) => {
+    setPosts((prev) =>
+      prev.map((posts) => (posts.id === id ? { ...posts, title, body } : posts))
+  );
+  setEditId(null);
+  };
+
+  return (
+    <PostContext.Provider value={{ posts, addPost, removePost, editPost, saveEdit, editId }}>
+      {children}
+    </PostContext.Provider>
+  );
+};
